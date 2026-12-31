@@ -72,6 +72,30 @@ export interface CandidateProfile {
   updated_at: string;
 }
 
+export interface DiscoverableCandidate {
+  id: string;
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  mobile_number: string | null;
+  city: string | null;
+  state: string | null;
+  current_designation: string | null;
+  total_experience_years: number | null;
+  functional_role: string | null;
+  industry_segment: string | null;
+  product_expertise: string | null;
+  sales_channel_expertise: string[] | null;
+  education: string | null;
+  notice_period: string | null;
+  employment_status: string | null;
+  preferred_locations: string[] | null;
+  relocation_preference: string | null;
+  profile_visibility: "private" | "network_anonymized" | "consent_only";
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Company {
   id: string;
   owner_user_id: string;
@@ -156,6 +180,7 @@ export interface Application {
   created_at: string;
   updated_at: string;
   jobs?: Job;
+  resume_files?: ResumeFile | null;
 }
 
 export interface WorkExperience {

@@ -20,14 +20,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { INDUSTRY_SEGMENTS, FUNCTIONAL_ROLES } from "@/lib/constants/alcobev";
 import { createClient } from "@/lib/supabase/client";
-import type { CandidateProfile, ContactRequest } from "@/types/database";
+import type { DiscoverableCandidate, ContactRequest } from "@/types/database";
 
 interface CandidateDiscoveryPanelProps {
   viewerRole: "employer" | "partner";
   viewerUserId: string;
   organisationName: string;
   isVerified: boolean;
-  candidates: CandidateProfile[];
+  candidates: DiscoverableCandidate[];
   sentRequests: ContactRequest[];
   shortlistedCandidateIds: string[];
   onRefresh: () => Promise<void>;
@@ -46,9 +46,8 @@ export function CandidateDiscoveryPanel({
   const [search, setSearch] = useState("");
   const [segmentFilter, setSegmentFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [requestTarget, setRequestTarget] = useState<CandidateProfile | null>(
-    null
-  );
+  const [requestTarget, setRequestTarget] =
+    useState<DiscoverableCandidate | null>(null);
   const [requestPurpose, setRequestPurpose] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -65,15 +64,14 @@ export function CandidateDiscoveryPanel({
       (c.current_designation ?? "").toLowerCase().includes(q) ||
       (c.city ?? "").toLowerCase().includes(q) ||
       (c.state ?? "").toLowerCase().includes(q) ||
-      (c.product_expertise ?? "").toLowerCase().includes(q) ||
-      (c.headline ?? "").toLowerCase().includes(q);
+      (c.product_expertise ?? "").toLowerCase().includes(q);
     return matchesSegment && matchesRole && matchesSearch;
   });
 
   const getRequestForCandidate = (candidateUserId: string) =>
     sentRequests.find((r) => r.candidate_user_id === candidateUserId);
 
-  const handleShortlist = async (candidate: CandidateProfile) => {
+  const handleShortlist = async (candidate: DiscoverableCandidate) => {
     setBusyId(candidate.user_id);
     setFeedback(null);
     try {

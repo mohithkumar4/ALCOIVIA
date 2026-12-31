@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   XCircle,
   Loader2,
-  ExternalLink,
   Download,
 } from "lucide-react";
 import {
@@ -68,6 +67,7 @@ interface CandidateDashboardClientProps {
   initialSavedJobs: SavedJobWithJob[];
   initialContactRequests: ContactRequest[];
   initialConsents: CandidateConsent[];
+  initialOpenJobs: Job[];
   unreadNotifications: number;
 }
 
@@ -82,6 +82,7 @@ export function CandidateDashboardClient({
   initialSavedJobs,
   initialContactRequests,
   initialConsents,
+  initialOpenJobs,
   unreadNotifications,
 }: CandidateDashboardClientProps) {
   const [activeTab, setActiveTab] = useState(
@@ -119,6 +120,18 @@ export function CandidateDashboardClient({
   // New skill input
   const [newSkill, setNewSkill] = useState("");
 
+  // In-dashboard Jobs & Apply state
+  const [jobSearch, setJobSearch] = useState("");
+  const [jobSegmentFilter, setJobSegmentFilter] = useState("all");
+  const [selectedJob, setSelectedJob] = useState<Job | null>(
+    initialOpenJobs[0] ?? null
+  );
+  const [applyResumeId, setApplyResumeId] = useState<string>(
+    initialResumes.find((r) => r.document_type === "resume")?.id ?? ""
+  );
+  const [applyCoverNote, setApplyCoverNote] = useState("");
+  const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
+
   const pendingRequestCount = contactRequests.filter(
     (r) => r.status === "pending"
   ).length;
@@ -128,6 +141,12 @@ export function CandidateDashboardClient({
       id: "overview",
       label: "Overview",
       icon: <LayoutDashboard className="h-4 w-4" />,
+    },
+    {
+      id: "jobs",
+      label: "Jobs",
+      icon: <Briefcase className="h-4 w-4" />,
+      badgeCount: initialOpenJobs.length,
     },
     {
       id: "profile",
@@ -141,7 +160,7 @@ export function CandidateDashboardClient({
     },
     {
       id: "applications",
-      label: "Job Applications",
+      label: "My Applications",
       icon: <Briefcase className="h-4 w-4" />,
       badgeCount: applications.length,
     },
@@ -351,7 +370,13 @@ export function CandidateDashboardClient({
         .single();
 
       if (dbErr) throw dbErr;
-      if (row) setResumes([row as ResumeFile, ...resumes]);
+      if (row) {
+        const uploaded = row as ResumeFile;
+        setResumes([uploaded, ...resumes]);
+        if (docType === "resume") {
+          setApplyResumeId(uploaded.id);
+        }
+      }
       notify("Document securely uploaded to private vault.");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Upload failed.");
@@ -499,6 +524,49 @@ export function CandidateDashboardClient({
     return row ? row.granted : fallback;
   };
 
+  const applyToJob = async (job: Job) => {
+    const resumeChoices = resumes.filter((r) => r.document_type === "resume");
+    const chosenResumeId = applyResumeId || resumeChoices[0]?.id || "";
+    if (!chosenResumeId) {
+      notify("Please upload or select a resume before applying.");
+      return;
+    }
+
+    setApplyingJobId(job.id);
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("applications")
+        .insert({
+          job_id: job.id,
+          candidate_user_id: userId,
+          cover_note: applyCoverNote.trim() || null,
+          resume_file_id: chosenResumeId,
+          status: "submitted",
+        })
+        .select("*, jobs(*), resume_files(*)")
+        .single();
+
+      if (error) {
+        if (error.code === "23505") {
+          notify("You have already applied to this job.");
+          return;
+        }
+        throw error;
+      }
+
+      if (data) {
+        setApplications([data as Application, ...applications]);
+        setApplyCoverNote("");
+        notify(`Applied to ${job.title}. Track status under My Applications.`);
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to submit application.");
+    } finally {
+      setApplyingJobId(null);
+    }
+  };
+
   return (
     <DashboardShell
       roleLabel="Candidate"
@@ -508,6 +576,8 @@ export function CandidateDashboardClient({
       activeTab={activeTab}
       onTabChange={setActiveTab}
       unreadNotifications={unreadNotifications}
+      hidePublicLinks
+      logoHref="/candidate/dashboard"
     >
       {statusMessage && (
         <div className="mb-6 rounded-2xl border border-[#397B86]/30 bg-[#F0EFF8] px-5 py-3 text-sm font-medium text-[#245B66]">
@@ -528,13 +598,13 @@ export function CandidateDashboardClient({
                   "Complete your industry profile to unlock curated mandates."}
               </p>
             </div>
-            <Link
-              href="/jobs"
+            <Button
+              type="button"
+              onClick={() => setActiveTab("jobs")}
               className="inline-flex items-center gap-2 rounded-full bg-[#245B66] px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#1C4952]"
             >
-              Explore Opportunities
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+              Browse Open Jobs
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -1313,6 +1383,266 @@ export function CandidateDashboardClient({
         </div>
       )}
 
+      {/* IN-DASHBOARD JOBS & APPLY */}
+      {activeTab === "jobs" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="font-display text-2xl font-light text-[#222B2D]">
+                Open Industry Jobs
+              </h1>
+              <p className="text-sm text-[#526062]">
+                Apply directly with a selected or newly uploaded resume without
+                leaving your candidate workspace.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E5E8E7] bg-white p-4 sm:grid-cols-2">
+            <Input
+              value={jobSearch}
+              onChange={(e) => setJobSearch(e.target.value)}
+              placeholder="Search title, company, or location..."
+            />
+            <Select
+              value={jobSegmentFilter}
+              onChange={(e) => setJobSegmentFilter(e.target.value)}
+            >
+              <option value="all">All Alcobev Segments</option>
+              {INDUSTRY_SEGMENTS.map((s) => (
+                <option key={s.slug} value={s.title}>
+                  {s.title}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          {(() => {
+            const filteredJobs = initialOpenJobs.filter((j) => {
+              const segOk =
+                jobSegmentFilter === "all" ||
+                j.industry_segment === jobSegmentFilter;
+              const q = jobSearch.trim().toLowerCase();
+              const qOk =
+                !q ||
+                j.title.toLowerCase().includes(q) ||
+                j.company_name.toLowerCase().includes(q) ||
+                j.location.toLowerCase().includes(q);
+              return segOk && qOk;
+            });
+
+            if (filteredJobs.length === 0) {
+              return (
+                <Card>
+                  <CardContent className="py-12 text-center text-sm text-[#526062]">
+                    No open jobs match your filters right now.
+                  </CardContent>
+                </Card>
+              );
+            }
+
+            const activeJob =
+              filteredJobs.find((j) => j.id === selectedJob?.id) ??
+              filteredJobs[0];
+            const existingApp = applications.find(
+              (a) => a.job_id === activeJob.id
+            );
+            const resumeOptions = resumes.filter(
+              (r) => r.document_type === "resume"
+            );
+
+            return (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="space-y-3 lg:col-span-5">
+                  {filteredJobs.map((job) => {
+                    const isSelected = job.id === activeJob.id;
+                    const applied = applications.some(
+                      (a) => a.job_id === job.id
+                    );
+                    return (
+                      <button
+                        key={job.id}
+                        type="button"
+                        onClick={() => setSelectedJob(job)}
+                        className={`w-full rounded-2xl border p-5 text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-[#245B66] bg-[#F0EFF8]/70 shadow-xs"
+                            : "border-[#E5E8E7] bg-white hover:border-[#397B86]/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge variant="lavender">
+                            {job.industry_segment}
+                          </Badge>
+                          {applied && <Badge variant="success">Applied</Badge>}
+                        </div>
+                        <h3 className="mt-3 font-display text-lg font-medium text-[#222B2D]">
+                          {job.title}
+                        </h3>
+                        <p className="mt-1 text-xs font-medium text-[#397B86]">
+                          {job.company_name}
+                        </p>
+                        <p className="mt-1 text-xs text-[#526062]">
+                          {job.location} · {job.experience_required} ·{" "}
+                          {job.employment_type}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Card className="lg:col-span-7">
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="lavender">
+                        {activeJob.industry_segment}
+                      </Badge>
+                      {activeJob.functional_role && (
+                        <Badge variant="ivory">
+                          {activeJob.functional_role}
+                        </Badge>
+                      )}
+                    </div>
+                    <CardTitle className="mt-2 text-2xl font-light">
+                      {activeJob.title}
+                    </CardTitle>
+                    <CardDescription>
+                      {activeJob.company_name} · {activeJob.location} ·{" "}
+                      {activeJob.experience_required} ·{" "}
+                      {activeJob.employment_type}
+                      {activeJob.compensation_range
+                        ? ` · ${activeJob.compensation_range}`
+                        : ""}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-[#397B86]">
+                        Role Description
+                      </h4>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#384547]">
+                        {activeJob.description}
+                      </p>
+                    </div>
+
+                    {activeJob.responsibilities &&
+                      activeJob.responsibilities.length > 0 && (
+                        <div>
+                          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#397B86]">
+                            Responsibilities
+                          </h4>
+                          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#384547]">
+                            {activeJob.responsibilities.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    {activeJob.requirements &&
+                      activeJob.requirements.length > 0 && (
+                        <div>
+                          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#397B86]">
+                            Requirements
+                          </h4>
+                          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#384547]">
+                            {activeJob.requirements.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    <div className="border-t border-[#E5E8E7] pt-5 space-y-4">
+                      {existingApp ? (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900">
+                          <p className="font-medium">
+                            Application Status:{" "}
+                            <span className="capitalize">
+                              {existingApp.status}
+                            </span>
+                          </p>
+                          {existingApp.resume_files?.file_name && (
+                            <p className="mt-1 text-xs">
+                              Resume attached:{" "}
+                              {existingApp.resume_files.file_name}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <>
+                          <div className="space-y-2">
+                            <Label>Choose Resume for This Application</Label>
+                            <Select
+                              value={applyResumeId}
+                              onChange={(e) => setApplyResumeId(e.target.value)}
+                            >
+                              <option value="">
+                                {resumeOptions.length === 0
+                                  ? "No resumes uploaded yet — upload below"
+                                  : "Select an uploaded resume"}
+                              </option>
+                              {resumeOptions.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.file_name}
+                                </option>
+                              ))}
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>Or Upload a New Resume (PDF/DOCX)</Label>
+                            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#397B86]/50 bg-[#F8F6F0]/60 px-4 py-3 text-xs font-medium text-[#245B66] hover:bg-[#F0EFF8]/60">
+                              <Upload className="h-4 w-4" />
+                              {uploading
+                                ? "Uploading resume..."
+                                : "Upload Resume to Your Private Vault"}
+                              <input
+                                type="file"
+                                accept=".pdf,.doc,.docx"
+                                className="hidden"
+                                disabled={uploading}
+                                onChange={(e) =>
+                                  handleResumeUpload(e, "resume")
+                                }
+                              />
+                            </label>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>Cover Note (Optional)</Label>
+                            <Textarea
+                              value={applyCoverNote}
+                              onChange={(e) =>
+                                setApplyCoverNote(e.target.value)
+                              }
+                              placeholder="Highlight relevant Alcobev segments, territories, or channels..."
+                            />
+                          </div>
+
+                          <Button
+                            type="button"
+                            disabled={
+                              applyingJobId === activeJob.id || uploading
+                            }
+                            onClick={() => applyToJob(activeJob)}
+                          >
+                            {applyingJobId === activeJob.id && (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            )}
+                            Apply for This Opportunity
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
       {/* JOB APPLICATIONS */}
       {activeTab === "applications" && (
         <div className="space-y-6">
@@ -1326,12 +1656,13 @@ export function CandidateDashboardClient({
                 <p className="text-sm text-[#526062]">
                   You have not applied to any opportunities yet.
                 </p>
-                <Link
-                  href="/jobs"
+                <Button
+                  type="button"
+                  onClick={() => setActiveTab("jobs")}
                   className="mt-4 inline-flex rounded-full bg-[#245B66] px-6 py-2.5 text-xs font-medium text-white"
                 >
-                  Browse Opportunities
-                </Link>
+                  Browse Open Jobs
+                </Button>
               </CardContent>
             </Card>
           ) : (
@@ -1351,6 +1682,9 @@ export function CandidateDashboardClient({
                       </p>
                       <p className="mt-1 text-xs text-[#6B797B]">
                         Applied {formatDate(app.created_at)}
+                        {app.resume_files?.file_name
+                          ? ` · Resume: ${app.resume_files.file_name}`
+                          : ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -1410,13 +1744,16 @@ export function CandidateDashboardClient({
                       {saved.jobs?.company_name} · {saved.jobs?.location}
                     </p>
                     <div className="flex gap-2">
-                      {saved.jobs?.slug && (
-                        <Link
-                          href={`/jobs/${saved.jobs.slug}`}
-                          className="inline-flex rounded-full bg-[#245B66] px-4 py-1.5 text-xs font-medium text-white"
+                      {saved.jobs && (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setSelectedJob(saved.jobs ?? null);
+                            setActiveTab("jobs");
+                          }}
                         >
-                          View
-                        </Link>
+                          View in Jobs
+                        </Button>
                       )}
                       <Button
                         size="sm"

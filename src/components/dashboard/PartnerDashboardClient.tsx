@@ -35,7 +35,7 @@ import { formatDate } from "@/lib/utils";
 import type {
   PartnerProfile,
   HiringMandate,
-  CandidateProfile,
+  DiscoverableCandidate,
   Shortlist,
   ContactRequest,
 } from "@/types/database";
@@ -45,7 +45,7 @@ interface PartnerDashboardClientProps {
   userEmail: string;
   initialPartner: PartnerProfile;
   initialMandates: HiringMandate[];
-  initialCandidates: CandidateProfile[];
+  initialCandidates: DiscoverableCandidate[];
   initialShortlists: Shortlist[];
   initialRequests: ContactRequest[];
 }
@@ -63,7 +63,7 @@ export function PartnerDashboardClient({
   const [partner, setPartner] = useState<PartnerProfile>(initialPartner);
   const [mandates, setMandates] = useState<HiringMandate[]>(initialMandates);
   const [candidates, setCandidates] =
-    useState<CandidateProfile[]>(initialCandidates);
+    useState<DiscoverableCandidate[]>(initialCandidates);
   const [shortlists, setShortlists] = useState<Shortlist[]>(initialShortlists);
   const [requests, setRequests] = useState<ContactRequest[]>(initialRequests);
   const [saving, setSaving] = useState(false);
@@ -106,16 +106,13 @@ export function PartnerDashboardClient({
           .select("*")
           .eq("requester_user_id", userId)
           .order("created_at", { ascending: false }),
-        supabase
-          .from("candidate_profiles")
-          .select("*")
-          .in("profile_visibility", ["network_anonymized", "consent_only"]),
+        supabase.rpc("get_discoverable_candidates"),
       ]);
 
     if (m) setMandates(m as HiringMandate[]);
     if (sl) setShortlists(sl as Shortlist[]);
     if (reqs) setRequests(reqs as ContactRequest[]);
-    if (cands) setCandidates(cands as CandidateProfile[]);
+    if (cands) setCandidates(cands as DiscoverableCandidate[]);
   };
 
   const savePartnerProfile = async (e: React.FormEvent) => {

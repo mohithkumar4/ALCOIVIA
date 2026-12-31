@@ -20,11 +20,13 @@ const NAV_LINKS = [
 interface NavbarProps {
   transparentHero?: boolean;
   dashboardHref?: string | null;
+  isCandidateSession?: boolean;
 }
 
 export function Navbar({
   transparentHero = false,
   dashboardHref = null,
+  isCandidateSession = false,
 }: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -55,37 +57,42 @@ export function Navbar({
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
-        <AlcoiviaLogo variant={isTransparent ? "light" : "dark"} />
+        <AlcoiviaLogo
+          variant={isTransparent ? "light" : "dark"}
+          href={isCandidateSession ? "/candidate/dashboard" : "/"}
+        />
 
         {/* Desktop Centre Nav */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-7 lg:flex"
-        >
-          {NAV_LINKS.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== "/" && pathname?.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "text-[13.5px] font-medium tracking-wide transition-colors",
-                  isTransparent
-                    ? active
-                      ? "text-white underline underline-offset-8 decoration-[#B69B70]"
-                      : "text-white/88 hover:text-white"
-                    : active
-                    ? "text-[#245B66] font-semibold"
-                    : "text-[#4C5A5C] hover:text-[#245B66]"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {!isCandidateSession && (
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-7 lg:flex"
+          >
+            {NAV_LINKS.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/" && pathname?.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "text-[13.5px] font-medium tracking-wide transition-colors",
+                    isTransparent
+                      ? active
+                        ? "text-white underline underline-offset-8 decoration-[#B69B70]"
+                        : "text-white/88 hover:text-white"
+                      : active
+                      ? "text-[#245B66] font-semibold"
+                      : "text-[#4C5A5C] hover:text-[#245B66]"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {/* Desktop Right Actions */}
         <div className="hidden items-center gap-4 lg:flex">
@@ -158,20 +165,21 @@ export function Navbar({
             className="overflow-hidden border-t border-[#E5E8E7] bg-white lg:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "rounded-xl px-4 py-3 text-[15px] font-medium transition-colors",
-                    pathname === item.href
-                      ? "bg-[#F0EFF8] text-[#245B66]"
-                      : "text-[#222B2D] hover:bg-[#F8F6F0]"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {!isCandidateSession &&
+                NAV_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "rounded-xl px-4 py-3 text-[15px] font-medium transition-colors",
+                      pathname === item.href
+                        ? "bg-[#F0EFF8] text-[#245B66]"
+                        : "text-[#222B2D] hover:bg-[#F8F6F0]"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               <div className="mt-4 flex flex-col gap-3 border-t border-[#E5E8E7] pt-5">
                 {dashboardHref ? (
                   <Link

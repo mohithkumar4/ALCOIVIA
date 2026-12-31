@@ -13,6 +13,7 @@ import {
   Edit3,
   XCircle,
   Loader2,
+  FileText,
 } from "lucide-react";
 import {
   DashboardShell,
@@ -44,7 +45,7 @@ import type {
   Company,
   EmployerProfile,
   Job,
-  CandidateProfile,
+  DiscoverableCandidate,
   Shortlist,
   ContactRequest,
   Application,
@@ -66,7 +67,7 @@ interface EmployerDashboardClientProps {
   initialEmployerProfile: EmployerProfile | null;
   initialCompany: Company | null;
   initialJobs: Job[];
-  initialCandidates: CandidateProfile[];
+  initialCandidates: DiscoverableCandidate[];
   initialShortlists: Shortlist[];
   initialRequests: ContactRequest[];
   initialApplications: ApplicationWithJobAndCandidate[];
@@ -89,7 +90,7 @@ export function EmployerDashboardClient({
     useState<EmployerProfile | null>(initialEmployerProfile);
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [candidates, setCandidates] =
-    useState<CandidateProfile[]>(initialCandidates);
+    useState<DiscoverableCandidate[]>(initialCandidates);
   const [shortlists, setShortlists] = useState<Shortlist[]>(initialShortlists);
   const [requests, setRequests] = useState<ContactRequest[]>(initialRequests);
   const [applications, setApplications] =
@@ -159,10 +160,7 @@ export function EmployerDashboardClient({
           .select("*")
           .eq("requester_user_id", userId)
           .order("created_at", { ascending: false }),
-        supabase
-          .from("candidate_profiles")
-          .select("*")
-          .in("profile_visibility", ["network_anonymized", "consent_only"]),
+        supabase.rpc("get_discoverable_candidates"),
         supabase
           .from("jobs")
           .select("*")
@@ -172,7 +170,7 @@ export function EmployerDashboardClient({
 
     if (sl) setShortlists(sl as Shortlist[]);
     if (reqs) setRequests(reqs as ContactRequest[]);
-    if (cands) setCandidates(cands as CandidateProfile[]);
+    if (cands) setCandidates(cands as DiscoverableCandidate[]);
     if (jobRows) setJobs(jobRows as Job[]);
   };
 
@@ -350,6 +348,23 @@ export function EmployerDashboardClient({
         applications.map((a) => (a.id === appId ? { ...a, status } : a))
       );
       notify(`Application updated to ${status}.`);
+    }
+  };
+
+  const openApplicantResume = async (storagePath: string) => {
+    const res = await fetch("/api/documents/signed-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bucket: "candidate-resumes",
+        path: storagePath,
+      }),
+    });
+    const payload = await res.json();
+    if (payload.signedUrl) {
+      window.open(payload.signedUrl, "_blank", "noopener,noreferrer");
+    } else {
+      notify(payload.error || "Unable to open applicant resume.");
     }
   };
 
@@ -843,6 +858,21 @@ export function EmployerDashboardClient({
                       <p className="mt-2 text-xs italic text-[#4C5A5C]">
                         &ldquo;{app.cover_note}&rdquo;
                       </p>
+                    )}
+                    {app.resume_files && (
+                      <div className="mt-3 flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            openApplicantResume(app.resume_files!.storage_path)
+                          }
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          View Resume ({app.resume_files.file_name})
+                        </Button>
+                      </div>
                     )}
                   </div>
                   <Select

@@ -92,7 +92,7 @@ export default async function CandidateDashboardPage() {
         full_name: (user.user_metadata?.full_name as string) || "",
         active_role: "candidate",
       },
-      { onConflict: "id" }
+      { onConflict: "id", ignoreDuplicates: true }
     );
 
     const { data: created, error: createErr } = await supabase
@@ -140,6 +140,7 @@ export default async function CandidateDashboardPage() {
     { data: contactRequests },
     { data: consents },
     { count: unreadCount },
+    { data: openJobs },
   ] = await Promise.all([
     supabase
       .from("work_experience")
@@ -157,7 +158,7 @@ export default async function CandidateDashboardPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("applications")
-      .select("*, jobs(*)")
+      .select("*, jobs(*), resume_files(*)")
       .eq("candidate_user_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -179,6 +180,13 @@ export default async function CandidateDashboardPage() {
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .eq("is_read", false),
+    supabase
+      .from("jobs")
+      .select("*")
+      .eq("status", "open")
+      .order("is_featured", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
   ]);
 
   return (
@@ -206,6 +214,7 @@ export default async function CandidateDashboardPage() {
       }
       initialContactRequests={(contactRequests as ContactRequest[]) ?? []}
       initialConsents={(consents as CandidateConsent[]) ?? []}
+      initialOpenJobs={(openJobs as Job[]) ?? []}
       unreadNotifications={unreadCount ?? 0}
     />
   );

@@ -85,8 +85,7 @@ function RegisterFormContent() {
     setServerError(null);
     try {
       const supabase = createClient();
-      const siteUrl =
-        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+      const siteUrl = window.location.origin;
 
       const { data, error } = await supabase.auth.signUp({
         email: values.email,
@@ -103,6 +102,19 @@ function RegisterFormContent() {
 
       if (error) {
         setServerError(error.message);
+        return;
+      }
+
+      // When email confirmation is enabled and an account already exists,
+      // Supabase returns a user object with an empty identities array.
+      if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        setServerError(
+          "Unable to register with this email. If you already have an account, please sign in or use Forgot Password."
+        );
         return;
       }
 

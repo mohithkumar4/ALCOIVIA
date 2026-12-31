@@ -32,14 +32,22 @@ const FOOTER_COLUMNS = [
   },
 ];
 
-export function Footer() {
+export function Footer({
+  isCandidateSession = false,
+}: {
+  isCandidateSession?: boolean;
+}) {
   return (
     <footer className="bg-[#245B66] text-white">
       <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:py-20">
         {/* Top Row inspired by editorial teal footer */}
         <div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 lg:flex-row lg:items-center">
           <div className="max-w-md space-y-4">
-            <AlcoiviaLogo variant="light" showTagline />
+            <AlcoiviaLogo
+              variant="light"
+              showTagline
+              href={isCandidateSession ? "/candidate/dashboard" : "/"}
+            />
             <p className="text-sm leading-relaxed text-white/80">
               India&apos;s dedicated talent network connecting Alcoholic Beverages
               professionals, beverage employers, and specialist recruitment
@@ -56,18 +64,29 @@ export function Footer() {
                 Mumbai · Bengaluru · Delhi NCR · Nashik · Goa
               </p>
             </div>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#222B2D] shadow-sm transition-all hover:bg-[#F8F6F0]"
-            >
-              Connect With Us
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {isCandidateSession ? (
+              <Link
+                href="/candidate/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#222B2D] shadow-sm transition-all hover:bg-[#F8F6F0]"
+              >
+                Candidate Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            ) : (
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#222B2D] shadow-sm transition-all hover:bg-[#F8F6F0]"
+              >
+                Connect With Us
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
           </div>
         </div>
 
         {/* Links Grid */}
-        <div className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        {!isCandidateSession && (
+          <div className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title} className="space-y-4">
               <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B69B70]">
@@ -128,6 +147,7 @@ export function Footer() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Bottom Copyright Bar */}
         <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/65 sm:flex-row sm:items-center">

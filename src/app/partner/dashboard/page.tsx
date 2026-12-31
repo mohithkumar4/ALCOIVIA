@@ -6,7 +6,7 @@ import { SchemaSetupNotice } from "@/components/dashboard/SchemaSetupNotice";
 import type {
   PartnerProfile,
   HiringMandate,
-  CandidateProfile,
+  DiscoverableCandidate,
   Shortlist,
   ContactRequest,
 } from "@/types/database";
@@ -116,10 +116,7 @@ export default async function PartnerDashboardPage() {
       .select("*")
       .eq("partner_user_id", user.id)
       .order("created_at", { ascending: false }),
-    supabase
-      .from("candidate_profiles")
-      .select("*")
-      .in("profile_visibility", ["network_anonymized", "consent_only"]),
+    supabase.rpc("get_discoverable_candidates"),
     supabase
       .from("shortlists")
       .select("*")
@@ -138,7 +135,7 @@ export default async function PartnerDashboardPage() {
       userEmail={user.email ?? ""}
       initialPartner={safePartner}
       initialMandates={(mandates as HiringMandate[]) ?? []}
-      initialCandidates={(candidates as CandidateProfile[]) ?? []}
+      initialCandidates={(candidates as DiscoverableCandidate[]) ?? []}
       initialShortlists={(shortlists as Shortlist[]) ?? []}
       initialRequests={(requests as ContactRequest[]) ?? []}
     />

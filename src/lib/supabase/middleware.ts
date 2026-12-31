@@ -60,7 +60,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && (matchedProtected || pathname === "/login" || pathname === "/register")) {
+  if (
+    user &&
+    (matchedProtected ||
+      pathname === "/" ||
+      pathname === "/login" ||
+      pathname === "/register")
+  ) {
     // Verify role from authoritative database user_roles / profiles table
     const { data: roleRows } = await supabase
       .from("user_roles")
@@ -93,7 +99,11 @@ export async function updateSession(request: NextRequest) {
       }
     }
 
-    if (pathname === "/login" || pathname === "/register") {
+    if (
+      pathname === "/login" ||
+      pathname === "/register" ||
+      (pathname === "/" && effectiveRole === "candidate")
+    ) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = ROLE_DASHBOARDS[effectiveRole] ?? "/";
       return NextResponse.redirect(redirectUrl);

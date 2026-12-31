@@ -48,7 +48,14 @@ function LoginFormContent() {
         return;
       }
 
-      if (redirectTo && redirectTo.startsWith("/")) {
+      const isSafeRedirect = Boolean(
+        redirectTo &&
+          redirectTo.startsWith("/") &&
+          !redirectTo.startsWith("//") &&
+          !redirectTo.startsWith("/\\")
+      );
+
+      if (isSafeRedirect && redirectTo) {
         router.push(redirectTo);
         router.refresh();
         return;

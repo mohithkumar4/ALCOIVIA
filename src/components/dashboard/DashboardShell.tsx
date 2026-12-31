@@ -31,6 +31,8 @@ interface DashboardShellProps {
   activeTab: string;
   onTabChange: (tabId: string) => void;
   unreadNotifications?: number;
+  hidePublicLinks?: boolean;
+  logoHref?: string;
   children: React.ReactNode;
 }
 
@@ -43,6 +45,8 @@ export function DashboardShell({
   activeTab,
   onTabChange,
   unreadNotifications = 0,
+  hidePublicLinks = false,
+  logoHref = "/",
   children,
 }: DashboardShellProps) {
   const router = useRouter();
@@ -61,7 +65,7 @@ export function DashboardShell({
       <aside className="hidden w-72 shrink-0 flex-col justify-between border-r border-[#E5E8E7] bg-white px-5 py-7 lg:flex">
         <div>
           <div className="px-2">
-            <AlcoiviaLogo variant="dark" showTagline />
+            <AlcoiviaLogo variant="dark" showTagline href={logoHref} />
             <div className="mt-5 flex items-center gap-2">
               <Badge variant="lavender">{roleLabel}</Badge>
               {verificationStatus && (
@@ -124,13 +128,15 @@ export function DashboardShell({
             </p>
             <p className="truncate text-xs text-[#6B797B]">{userEmail}</p>
           </div>
-          <Link
-            href="/jobs"
-            className="flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium text-[#397B86] hover:bg-[#F0EFF8]"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Public Opportunities
-          </Link>
+          {!hidePublicLinks && (
+            <Link
+              href="/jobs"
+              className="flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium text-[#397B86] hover:bg-[#F0EFF8]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Public Opportunities
+            </Link>
+          )}
           <button
             type="button"
             onClick={handleLogout}
@@ -159,7 +165,7 @@ export function DashboardShell({
               )}
             </button>
             <div className="lg:hidden">
-              <AlcoiviaLogo variant="dark" />
+              <AlcoiviaLogo variant="dark" href={logoHref} />
             </div>
             <div className="hidden lg:block">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#6B797B]">
@@ -175,12 +181,14 @@ export function DashboardShell({
                 {unreadNotifications} new
               </span>
             )}
-            <Link
-              href="/"
-              className="hidden rounded-full border border-[#DCE1E1] px-4 py-1.5 text-xs font-medium text-[#4C5A5C] hover:border-[#245B66] hover:text-[#245B66] sm:inline-flex"
-            >
-              View Public Site
-            </Link>
+            {!hidePublicLinks && (
+              <Link
+                href="/"
+                className="hidden rounded-full border border-[#DCE1E1] px-4 py-1.5 text-xs font-medium text-[#4C5A5C] hover:border-[#245B66] hover:text-[#245B66] sm:inline-flex"
+              >
+                View Public Site
+              </Link>
+            )}
           </div>
         </header>
 

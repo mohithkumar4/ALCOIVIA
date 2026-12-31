@@ -7,7 +7,7 @@ import type {
   Company,
   EmployerProfile,
   Job,
-  CandidateProfile,
+  DiscoverableCandidate,
   Shortlist,
   ContactRequest,
   Application,
@@ -48,10 +48,7 @@ export default async function EmployerDashboardPage() {
       .select("*")
       .eq("posted_by_user_id", user.id)
       .order("created_at", { ascending: false }),
-    supabase
-      .from("candidate_profiles")
-      .select("*")
-      .in("profile_visibility", ["network_anonymized", "consent_only"]),
+    supabase.rpc("get_discoverable_candidates"),
     supabase
       .from("shortlists")
       .select("*")
@@ -74,15 +71,60 @@ export default async function EmployerDashboardPage() {
   }
 
   const jobIds = ((jobs as Job[]) ?? []).map((j) => j.id);
-  let applications: (Application & { jobs?: Job })[] = [];
+  let applications: (Application & {
+    jobs?: Job;
+    candidate_profiles?: {
+      full_name: string;
+      current_designation: string | null;
+      city: string | null;
+      industry_segment: string | null;
+    } | null;
+  })[] = [];
 
   if (jobIds.length > 0) {
     const { data: appRows } = await supabase
       .from("applications")
-      .select("*, jobs(*)")
+      .select("*, jobs(*), resume_files(*)")
       .in("job_id", jobIds)
       .order("created_at", { ascending: false });
-    applications = (appRows as (Application & { jobs?: Job })[]) ?? [];
+
+    const rawApps = (appRows as Application[]) ?? [];
+    const applicantUserIds = Array.from(
+      new Set(rawApps.map((a) => a.candidate_user_id))
+    );
+
+    const profileMap = new Map<
+      string,
+      {
+        full_name: string;
+        current_designation: string | null;
+        city: string | null;
+        industry_segment: string | null;
+      }
+    >();
+
+    if (applicantUserIds.length > 0) {
+      const { data: applicantProfiles } = await supabase
+        .from("candidate_profiles")
+        .select(
+          "user_id, full_name, current_designation, city, industry_segment"
+        )
+        .in("user_id", applicantUserIds);
+
+      for (const p of applicantProfiles ?? []) {
+        profileMap.set(p.user_id, {
+          full_name: p.full_name,
+          current_designation: p.current_designation,
+          city: p.city,
+          industry_segment: p.industry_segment,
+        });
+      }
+    }
+
+    applications = rawApps.map((a) => ({
+      ...a,
+      candidate_profiles: profileMap.get(a.candidate_user_id) ?? null,
+    }));
   }
 
   return (
@@ -92,7 +134,7 @@ export default async function EmployerDashboardPage() {
       initialEmployerProfile={(employerProfile as EmployerProfile | null) ?? null}
       initialCompany={(company as Company | null) ?? null}
       initialJobs={(jobs as Job[]) ?? []}
-      initialCandidates={(candidates as CandidateProfile[]) ?? []}
+      initialCandidates={(candidates as DiscoverableCandidate[]) ?? []}
       initialShortlists={(shortlists as Shortlist[]) ?? []}
       initialRequests={(requests as ContactRequest[]) ?? []}
       initialApplications={applications}

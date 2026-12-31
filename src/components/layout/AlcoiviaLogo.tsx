@@ -5,19 +5,21 @@ import { cn } from "@/lib/utils";
 interface AlcoiviaLogoProps {
   variant?: "light" | "dark";
   showTagline?: boolean;
+  href?: string;
   className?: string;
 }
 
 export function AlcoiviaLogo({
   variant = "dark",
   showTagline = false,
+  href = "/",
   className,
 }: AlcoiviaLogoProps) {
   const isLight = variant === "light";
 
   return (
     <Link
-      href="/"
+      href={href}
       className={cn("inline-flex items-center gap-3 group", className)}
       aria-label="ALCOIVIA — Industry Talent Networks"
     >
