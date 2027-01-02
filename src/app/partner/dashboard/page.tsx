@@ -9,6 +9,8 @@ import type {
   DiscoverableCandidate,
   Shortlist,
   ContactRequest,
+  Job,
+  GuestApplication,
 } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -110,6 +112,7 @@ export default async function PartnerDashboardPage() {
     { data: candidates },
     { data: shortlists },
     { data: requests },
+    { data: jobs },
   ] = await Promise.all([
     supabase
       .from("hiring_mandates")
@@ -127,7 +130,25 @@ export default async function PartnerDashboardPage() {
       .select("*")
       .eq("requester_user_id", user.id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("jobs")
+      .select("*")
+      .eq("posted_by_user_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
+
+  const partnerJobs = (jobs as Job[]) ?? [];
+  const jobIds = partnerJobs.map((j) => j.id);
+  let guestApplications: GuestApplication[] = [];
+
+  if (jobIds.length > 0) {
+    const { data: guestRows } = await supabase
+      .from("guest_applications")
+      .select("*, jobs(*)")
+      .in("job_id", jobIds)
+      .order("created_at", { ascending: false });
+    guestApplications = (guestRows as GuestApplication[]) ?? [];
+  }
 
   return (
     <PartnerDashboardClient
@@ -138,6 +159,8 @@ export default async function PartnerDashboardPage() {
       initialCandidates={(candidates as DiscoverableCandidate[]) ?? []}
       initialShortlists={(shortlists as Shortlist[]) ?? []}
       initialRequests={(requests as ContactRequest[]) ?? []}
+      initialJobs={partnerJobs}
+      initialGuestApplications={guestApplications}
     />
   );
 }

@@ -7,7 +7,7 @@ const FOOTER_COLUMNS = [
   {
     title: "Network",
     links: [
-      { label: "About ALCOIVIA", href: "/about" },
+      { label: "About Allchovine", href: "/about" },
       { label: "Industry Coverage", href: "/industry" },
       { label: "For Candidates", href: "/candidates" },
       { label: "For Employers", href: "/employers" },
@@ -132,7 +132,7 @@ export function Footer({
                 href="https://www.linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="ALCOIVIA on LinkedIn"
+                aria-label="Allchovine on LinkedIn"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white/85 transition-colors hover:bg-white hover:text-[#245B66]"
               >
                 <svg
@@ -152,7 +152,7 @@ export function Footer({
         {/* Bottom Copyright Bar */}
         <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/65 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} ALCOIVIA Industry Talent Networks. All
+            © {new Date().getFullYear()} Allchovine Industry Talent Networks. All
             rights reserved.
           </p>
           <p>

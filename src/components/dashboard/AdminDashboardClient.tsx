@@ -221,7 +221,7 @@ export function AdminDashboardClient({
   return (
     <DashboardShell
       roleLabel="Admin Governance"
-      userName="ALCOIVIA Administrator"
+      userName="Allchovine Administrator"
       userEmail={adminEmail}
       tabs={tabs}
       activeTab={activeTab}

@@ -154,7 +154,7 @@ export function CandidateDiscoveryPanel({
           <div>
             <p className="font-medium">Verification Pending</p>
             <p className="mt-0.5 text-xs text-amber-800/90">
-              Complete your organisation profile so an ALCOIVIA administrator can
+              Complete your organisation profile so an Allchovine administrator can
               verify your account. Verified accounts unlock direct candidate
               contact requests.
             </p>

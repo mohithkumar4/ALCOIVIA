@@ -53,7 +53,7 @@ export function JobCard({ job }: JobCardProps) {
           View Opportunity
         </Link>
         <Link
-          href={`/jobs/${job.slug}?apply=true`}
+          href={`/jobs/${job.slug}#apply-form`}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#245B66] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1C4952]"
         >
           Apply

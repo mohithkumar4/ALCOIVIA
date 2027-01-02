@@ -27,7 +27,7 @@ export function SchemaSetupNotice({
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#526062]">
               You are signed in as <strong>{userEmail}</strong>, but the
-              ALCOIVIA PostgreSQL tables have not been created in your Supabase
+              Allchovine PostgreSQL tables have not been created in your Supabase
               project yet.
             </p>
           </div>

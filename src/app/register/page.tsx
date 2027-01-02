@@ -11,7 +11,6 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowRight,
-  User,
   Building2,
   Briefcase,
 } from "lucide-react";
@@ -29,18 +28,12 @@ const registerSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters.")
     .max(72),
-  category: z.enum(["candidate", "employer", "partner"]),
+  category: z.enum(["employer", "partner"]),
 });
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
 const CATEGORIES = [
-  {
-    id: "candidate" as const,
-    label: "Candidate",
-    hint: "Alcobev Professional",
-    icon: User,
-  },
   {
     id: "employer" as const,
     label: "Employer",
@@ -59,9 +52,7 @@ function RegisterFormContent() {
   const searchParams = useSearchParams();
   const initialRole = searchParams.get("role");
   const defaultCategory =
-    initialRole === "employer" || initialRole === "partner"
-      ? initialRole
-      : "candidate";
+    initialRole === "partner" ? "partner" : "employer";
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
@@ -145,7 +136,7 @@ function RegisterFormContent() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#526062]">
           We sent a verification link to <strong>{registeredEmail}</strong>.
-          Confirm your email to activate your ALCOIVIA account and access your
+          Confirm your email to activate your Allchovine account and access your
           dashboard.
         </p>
         <Link
@@ -165,7 +156,7 @@ function RegisterFormContent() {
     >
       <div className="space-y-2">
         <Label>Account Category</Label>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const active = selectedCategory === cat.id;
@@ -271,7 +262,7 @@ function RegisterFormContent() {
 export default function RegisterPage() {
   return (
     <AuthShell
-      title="Join ALCOIVIA"
+      title="Join Allchovine"
       subtitle="Select your membership category to join India's Alcobev Talent Network."
     >
       <Suspense fallback={<div className="h-80 rounded-3xl bg-white p-7" />}>

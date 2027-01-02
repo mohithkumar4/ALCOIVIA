@@ -6,7 +6,7 @@ import { AudienceLandingTemplate } from "@/components/shared/AudienceLandingTemp
 export const metadata: Metadata = {
   title: "Recruitment Partners",
   description:
-    "Partner with ALCOIVIA to manage specialised Alcobev hiring mandates, discover authorised talent, and coordinate client shortlists.",
+    "Partner with Allchovine to manage specialised Alcobev hiring mandates, discover authorised talent, and coordinate client shortlists.",
 };
 
 export default function PartnersPage() {
@@ -15,7 +15,7 @@ export default function PartnersPage() {
       <AudienceLandingTemplate
         eyebrow="For Recruitment Partners"
         title="Connect your recruitment expertise with specialised Alcobev talent."
-        description="ALCOIVIA empowers boutique executive search firms and industry staffing partners with structured mandate tracking, authorised candidate discovery, and verifiable consent workflows."
+        description="Allchovine empowers boutique executive search firms and industry staffing partners with structured mandate tracking, authorised candidate discovery, and verifiable consent workflows."
         primaryCta={{
           label: "Become a Partner",
           href: "/register?role=partner",
@@ -50,7 +50,7 @@ export default function PartnersPage() {
               "Every candidate introduction request carries clear client context and recorded approval.",
           },
         ]}
-        workflowTitle="Partner Workflow on ALCOIVIA"
+        workflowTitle="Partner Workflow on Allchovine"
         workflowSteps={[
           {
             step: "01",

@@ -15,16 +15,16 @@ export default function CandidatesPage() {
       <AudienceLandingTemplate
         eyebrow="For Alcobev Professionals"
         title="Build your professional identity within India's Alcobev industry."
-        description="Whether you lead state sales, master blend in a heritage distillery, run craft taprooms, or manage HoReCa key accounts—ALCOIVIA keeps your career profile structured and firmly under your consent."
+        description="Whether you lead state sales, master blend in a heritage distillery, run craft taprooms, or manage HoReCa key accounts—Allchovine keeps your career profile structured and firmly under your consent."
         primaryCta={{
-          label: "Join as a Candidate",
-          href: "/register?role=candidate",
+          label: "Explore Opportunities",
+          href: "/jobs",
         }}
-        secondaryCta={{ label: "Browse Open Roles", href: "/jobs" }}
+        secondaryCta={{ label: "Connect with Our Team", href: "/contact" }}
         image="/images/editorial-hospitality.jpg"
         imageAlt="Hospitality and beverage craft professional"
         sectionTitle="Confidentiality meets industry-specific visibility."
-        sectionLead="Unlike public job boards where resumes circulate uncontrollably, ALCOIVIA structures your Alcobev experience around segments, channels, and products while protecting your contact details."
+        sectionLead="Unlike public job boards where resumes circulate uncontrollably, Allchovine structures your Alcobev experience around segments, channels, and products while protecting your contact details."
         pillars={[
           {
             title: "Structured Industry Profile",
@@ -47,7 +47,7 @@ export default function CandidatesPage() {
               "Apply to curated pan-India Alcobev mandates and track every application status in real time.",
           },
         ]}
-        workflowTitle="Your Candidate Journey on ALCOIVIA"
+        workflowTitle="Your Candidate Journey on Allchovine"
         workflowSteps={[
           {
             step: "01",

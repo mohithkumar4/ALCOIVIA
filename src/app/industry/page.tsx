@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = {
   title: "Industry Coverage",
   description:
-    "Explore ALCOIVIA coverage across Spirits & IMFL, Imported Spirits, Wine & Champagne, Beer & Craft Beer, and Non-Alcoholic & Low-Alcohol beverages in India.",
+    "Explore Allchovine coverage across Spirits & IMFL, Imported Spirits, Wine & Champagne, Beer & Craft Beer, and Non-Alcoholic & Low-Alcohol beverages in India.",
 };
 
 export default function IndustryPage() {
@@ -24,9 +24,9 @@ export default function IndustryPage() {
       <EditorialPageHeader
         eyebrow="Industry Coverage"
         title="Five vertical domains. One unified Alcobev network."
-        description="ALCOIVIA maps specialist leadership, technical craft, and commercial execution across every major alcoholic and low-alcohol beverage category in India."
+        description="Allchovine maps specialist leadership, technical craft, and commercial execution across every major alcoholic and low-alcohol beverage category in India."
         primaryCta={{ label: "Browse Open Opportunities", href: "/jobs" }}
-        secondaryCta={{ label: "Join ALCOIVIA", href: "/register" }}
+        secondaryCta={{ label: "Join Allchovine", href: "/register" }}
       />
 
       <section className="bg-white py-20 sm:py-24">

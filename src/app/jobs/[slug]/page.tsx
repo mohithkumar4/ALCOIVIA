@@ -14,8 +14,6 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Badge } from "@/components/ui/badge";
 import { ApplyOpportunityBox } from "@/components/jobs/ApplyOpportunityBox";
 import { getPublishedJobBySlug } from "@/lib/services/jobs";
-import { getCurrentUserContext } from "@/lib/services/auth";
-import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -30,20 +28,6 @@ export default async function JobDetailPage({
 
   if (!job) {
     notFound();
-  }
-
-  const sessionUser = await getCurrentUserContext();
-  let alreadyApplied = false;
-
-  if (sessionUser) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("applications")
-      .select("id")
-      .eq("job_id", job.id)
-      .eq("candidate_user_id", sessionUser.id)
-      .maybeSingle();
-    alreadyApplied = Boolean(data);
   }
 
   return (
@@ -139,14 +123,7 @@ export default async function JobDetailPage({
             )}
           </div>
 
-          <ApplyOpportunityBox
-            jobId={job.id}
-            jobTitle={job.title}
-            jobSlug={job.slug}
-            isLoggedIn={Boolean(sessionUser)}
-            userRole={sessionUser?.profile?.active_role ?? null}
-            alreadyApplied={alreadyApplied}
-          />
+          <ApplyOpportunityBox jobId={job.id} jobTitle={job.title} />
         </div>
       </section>
     </PublicLayout>

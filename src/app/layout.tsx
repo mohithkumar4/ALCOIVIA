@@ -23,8 +23,8 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "ALCOIVIA | Industry Talent Networks — India's Alcobev Ecosystem",
-    template: "%s | ALCOIVIA",
+    default: "ALLCHOVINE | Industry Talent Networks — India's Alcobev Ecosystem",
+    template: "%s | ALLCHOVINE",
   },
   description:
     "An exclusive professional talent network bringing together Alcoholic Beverages professionals, employers, and recruitment partners across India.",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "Alcoholic beverages talent network",
     "Spirits and wine careers India",
     "Craft beer hiring India",
-    "ALCOIVIA",
+    "ALLCHOVINE",
   ],
 };
 

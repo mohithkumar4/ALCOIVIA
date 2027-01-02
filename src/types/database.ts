@@ -183,6 +183,23 @@ export interface Application {
   resume_files?: ResumeFile | null;
 }
 
+export interface GuestApplication {
+  id: string;
+  job_id: string;
+  full_name: string;
+  email: string;
+  mobile_number: string;
+  resume_storage_path: string;
+  resume_file_name: string;
+  resume_mime_type: string | null;
+  resume_size_bytes: number | null;
+  consent_given: boolean;
+  status: ApplicationStatus;
+  created_at: string;
+  updated_at: string;
+  jobs?: Job;
+}
+
 export interface WorkExperience {
   id: string;
   candidate_user_id: string;

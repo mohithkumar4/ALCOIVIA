@@ -6,12 +6,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, AlertCircle, ArrowRight } from "lucide-react";
+import {
+  Loader2,
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  Briefcase,
+} from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address."),
@@ -19,11 +26,19 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
+type LoginPortal = "employer" | "partner";
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
+  const initialPortal: LoginPortal =
+    searchParams.get("portal") === "partner" ||
+    redirectTo?.startsWith("/partner")
+      ? "partner"
+      : "employer";
+
+  const [loginPortal, setLoginPortal] = useState<LoginPortal>(initialPortal);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const {
@@ -48,6 +63,14 @@ function LoginFormContent() {
         return;
       }
 
+      // Resolve authoritative role from database — never grant a role client-side
+      const { data: roleRows } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id);
+
+      const roles = (roleRows ?? []).map((r) => r.role as string);
+
       const isSafeRedirect = Boolean(
         redirectTo &&
           redirectTo.startsWith("/") &&
@@ -55,36 +78,41 @@ function LoginFormContent() {
           !redirectTo.startsWith("/\\")
       );
 
-      if (isSafeRedirect && redirectTo) {
-        router.push(redirectTo);
+      // Existing admins can always sign in
+      if (roles.includes("admin")) {
+        router.push(
+          isSafeRedirect && redirectTo ? redirectTo : "/admin/dashboard"
+        );
         router.refresh();
         return;
       }
 
-      // Resolve authoritative role from database
-      const [{ data: roleRows }, { data: profile }] = await Promise.all([
-        supabase.from("user_roles").select("role").eq("user_id", data.user.id),
-        supabase
-          .from("profiles")
-          .select("active_role")
-          .eq("id", data.user.id)
-          .maybeSingle(),
-      ]);
+      if (loginPortal === "employer") {
+        if (!roles.includes("employer")) {
+          await supabase.auth.signOut();
+          setAuthError(
+            "This account does not have Employer access. Please choose Partner Login or sign in with an Employer account."
+          );
+          return;
+        }
+        router.push(
+          isSafeRedirect && redirectTo ? redirectTo : "/employer/dashboard"
+        );
+        router.refresh();
+        return;
+      }
 
-      const roles = (roleRows ?? []).map((r) => r.role as string);
-      const effectiveRole =
-        roles.includes("admin") && profile?.active_role === "admin"
-          ? "admin"
-          : profile?.active_role || roles[0] || "candidate";
+      if (!roles.includes("partner")) {
+        await supabase.auth.signOut();
+        setAuthError(
+          "This account does not have Recruitment Partner access. Please choose Employer Login or sign in with a Partner account."
+        );
+        return;
+      }
 
-      const routeMap: Record<string, string> = {
-        candidate: "/candidate/dashboard",
-        employer: "/employer/dashboard",
-        partner: "/partner/dashboard",
-        admin: "/admin/dashboard",
-      };
-
-      router.push(routeMap[effectiveRole] ?? "/candidate/dashboard");
+      router.push(
+        isSafeRedirect && redirectTo ? redirectTo : "/partner/dashboard"
+      );
       router.refresh();
     } catch {
       setAuthError("Unable to reach authentication service. Try again.");
@@ -96,6 +124,45 @@ function LoginFormContent() {
       onSubmit={handleSubmit(onSubmit)}
       className="space-y-5 rounded-3xl border border-[#E5E8E7] bg-white p-7 shadow-sm"
     >
+      <div className="space-y-2">
+        <Label>Select Login Portal</Label>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setLoginPortal("employer");
+              setAuthError(null);
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold transition-all cursor-pointer",
+              loginPortal === "employer"
+                ? "border-[#245B66] bg-[#F0EFF8] text-[#245B66] shadow-xs"
+                : "border-[#E5E8E7] bg-white text-[#526062] hover:border-[#397B86]/40"
+            )}
+          >
+            <Building2 className="h-4 w-4" />
+            Employer Login
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLoginPortal("partner");
+              setAuthError(null);
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold transition-all cursor-pointer",
+              loginPortal === "partner"
+                ? "border-[#245B66] bg-[#F0EFF8] text-[#245B66] shadow-xs"
+                : "border-[#E5E8E7] bg-white text-[#526062] hover:border-[#397B86]/40"
+            )}
+          >
+            <Briefcase className="h-4 w-4" />
+            Partner Login
+          </button>
+        </div>
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="email">Email Address</Label>
         <Input
@@ -147,14 +214,14 @@ function LoginFormContent() {
           </>
         ) : (
           <>
-            Sign In
+            {loginPortal === "employer" ? "Sign In as Employer" : "Sign In as Partner"}
             <ArrowRight className="h-4 w-4" />
           </>
         )}
       </Button>
 
       <p className="pt-2 text-center text-xs text-[#526062]">
-        New to ALCOIVIA?{" "}
+        New to Allchovine?{" "}
         <Link
           href="/register"
           className="font-semibold text-[#245B66] hover:underline"
@@ -170,7 +237,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to access your ALCOIVIA workspace."
+      subtitle="Sign in to access your Allchovine workspace."
     >
       <Suspense fallback={<div className="h-64 rounded-3xl bg-white p-7" />}>
         <LoginFormContent />

@@ -27,7 +27,7 @@ export default function EmployersPage() {
         image="/images/editorial-meeting.jpg"
         imageAlt="Indian beverage company executives collaborating"
         sectionTitle="Precision hiring across every route to market."
-        sectionLead="Verify your organisation on ALCOIVIA to publish vacancies, filter domain-qualified talent across segments and states, build structured shortlists, and request candidate consent."
+        sectionLead="Verify your organisation on Allchovine to publish vacancies, filter domain-qualified talent across segments and states, build structured shortlists, and request candidate consent."
         pillars={[
           {
             title: "Company Verification",
@@ -50,7 +50,7 @@ export default function EmployersPage() {
               "Review incoming applications, manage shortlists, and track hiring requirements from one dashboard.",
           },
         ]}
-        workflowTitle="How Employers Hire on ALCOIVIA"
+        workflowTitle="How Employers Hire on Allchovine"
         workflowSteps={[
           {
             step: "01",

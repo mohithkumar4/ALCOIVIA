@@ -49,6 +49,7 @@ import type {
   Shortlist,
   ContactRequest,
   Application,
+  GuestApplication,
 } from "@/types/database";
 
 interface ApplicationWithJobAndCandidate extends Application {
@@ -71,6 +72,7 @@ interface EmployerDashboardClientProps {
   initialShortlists: Shortlist[];
   initialRequests: ContactRequest[];
   initialApplications: ApplicationWithJobAndCandidate[];
+  initialGuestApplications: GuestApplication[];
 }
 
 export function EmployerDashboardClient({
@@ -83,6 +85,7 @@ export function EmployerDashboardClient({
   initialShortlists,
   initialRequests,
   initialApplications,
+  initialGuestApplications,
 }: EmployerDashboardClientProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const [company, setCompany] = useState<Company | null>(initialCompany);
@@ -95,6 +98,9 @@ export function EmployerDashboardClient({
   const [requests, setRequests] = useState<ContactRequest[]>(initialRequests);
   const [applications, setApplications] =
     useState<ApplicationWithJobAndCandidate[]>(initialApplications);
+  const [guestApplications, setGuestApplications] = useState<
+    GuestApplication[]
+  >(initialGuestApplications);
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -368,6 +374,40 @@ export function EmployerDashboardClient({
     }
   };
 
+  const openGuestResume = async (applicationId: string) => {
+    const res = await fetch("/api/employer/guest-resume", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ applicationId }),
+    });
+    const payload = (await res.json()) as {
+      signedUrl?: string;
+      error?: string;
+    };
+    if (payload.signedUrl) {
+      window.open(payload.signedUrl, "_blank", "noopener,noreferrer");
+    } else {
+      notify(payload.error || "Unable to open applicant resume.");
+    }
+  };
+
+  const updateGuestApplicationStatus = async (
+    appId: string,
+    status: Application["status"]
+  ) => {
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("guest_applications")
+      .update({ status })
+      .eq("id", appId);
+    if (!error) {
+      setGuestApplications(
+        guestApplications.map((a) => (a.id === appId ? { ...a, status } : a))
+      );
+      notify(`Application updated to ${status}.`);
+    }
+  };
+
   const tabs: DashboardTabItem[] = [
     {
       id: "overview",
@@ -400,7 +440,7 @@ export function EmployerDashboardClient({
       id: "applications",
       label: "Applications",
       icon: <Users className="h-4 w-4" />,
-      badgeCount: applications.length,
+      badgeCount: applications.length + guestApplications.length,
     },
     {
       id: "requests",
@@ -466,7 +506,7 @@ export function EmployerDashboardClient({
               <CardHeader className="pb-2">
                 <CardDescription>Applications Received</CardDescription>
                 <CardTitle className="text-2xl">
-                  {applications.length}
+                  {applications.length + guestApplications.length}
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-[#526062]">
@@ -833,14 +873,60 @@ export function EmployerDashboardClient({
           <h1 className="font-display text-2xl font-light text-[#222B2D]">
             Incoming Applications
           </h1>
-          {applications.length === 0 ? (
+          {applications.length === 0 && guestApplications.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-sm text-[#526062]">
                 Applications to your posted roles will appear here.
               </CardContent>
             </Card>
           ) : (
-            applications.map((app) => (
+            <>
+              {guestApplications.map((app) => (
+                <Card key={app.id}>
+                  <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#397B86]">
+                        {app.jobs?.title}
+                      </p>
+                      <h3 className="mt-1 font-display text-lg font-medium text-[#222B2D]">
+                        {app.full_name}
+                      </h3>
+                      <p className="text-xs text-[#526062]">
+                        {app.email} · {app.mobile_number} · Applied{" "}
+                        {formatDate(app.created_at)}
+                      </p>
+                      <div className="mt-3 flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openGuestResume(app.id)}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          View Resume ({app.resume_file_name})
+                        </Button>
+                      </div>
+                    </div>
+                    <Select
+                      className="w-44"
+                      value={app.status}
+                      onChange={(e) =>
+                        updateGuestApplicationStatus(
+                          app.id,
+                          e.target.value as Application["status"]
+                        )
+                      }
+                    >
+                      <option value="submitted">Submitted</option>
+                      <option value="shortlisted">Shortlisted</option>
+                      <option value="interviewing">Interviewing</option>
+                      <option value="offered">Offered</option>
+                      <option value="declined">Declined</option>
+                    </Select>
+                  </CardContent>
+                </Card>
+              ))}
+              {applications.map((app) => (
               <Card key={app.id}>
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
                   <div>
@@ -893,7 +979,8 @@ export function EmployerDashboardClient({
                   </Select>
                 </CardContent>
               </Card>
-            ))
+              ))}
+            </>
           )}
         </div>
       )}

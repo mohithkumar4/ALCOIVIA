@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       title="Set a new password"
-      subtitle="Choose a strong password for your ALCOIVIA account."
+      subtitle="Choose a strong password for your Allchovine account."
     >
       {done ? (
         <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm">

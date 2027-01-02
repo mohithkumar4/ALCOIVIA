@@ -21,7 +21,7 @@ export function AlcoiviaLogo({
     <Link
       href={href}
       className={cn("inline-flex items-center gap-3 group", className)}
-      aria-label="ALCOIVIA — Industry Talent Networks"
+      aria-label="ALLCHOVINE — Industry Talent Networks"
     >
       {/* Refined abstract emblem: interconnected triad / botanical cluster */}
       <svg
@@ -72,7 +72,7 @@ export function AlcoiviaLogo({
             isLight ? "text-white" : "text-[#222B2D]"
           )}
         >
-          ALCOIVIA
+          ALLCHOVINE
         </span>
         {showTagline && (
           <span

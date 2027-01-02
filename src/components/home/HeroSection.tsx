@@ -32,7 +32,7 @@ export function HeroSection() {
           className="max-w-2xl"
         >
           <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.26em] text-[#F0EFF8]/90">
-            ALCOIVIA <span className="mx-2 text-[#B69B70]">|</span> INDUSTRY TALENT NETWORKS
+            ALLCHOVINE <span className="mx-2 text-[#B69B70]">|</span> INDUSTRY TALENT NETWORKS
           </p>
 
           <h1 className="font-display text-4xl font-extralight leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[60px]">

@@ -8,14 +8,14 @@ import { ContactForm } from "@/components/contact/ContactForm";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Connect with the ALCOIVIA Industry Talent Networks team regarding hiring mandates, partner onboarding, or candidate support.",
+    "Connect with the Allchovine Industry Talent Networks team regarding hiring mandates, partner onboarding, or candidate support.",
 };
 
 export default function ContactPage() {
   return (
     <PublicLayout>
       <EditorialPageHeader
-        eyebrow="Contact ALCOIVIA"
+        eyebrow="Contact Allchovine"
         title="Connect with our Pan-India industry team."
         description="Whether you are scaling a leadership team, partnering as a specialist recruiter, or exploring career transitions across Indian Alcobev—we are here to help."
         bgTone="ivory"

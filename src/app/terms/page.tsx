@@ -6,7 +6,7 @@ import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
 export const metadata: Metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms governing membership and participation across ALCOIVIA Industry Talent Networks.",
+    "Terms governing membership and participation across Allchovine Industry Talent Networks.",
 };
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
       <EditorialPageHeader
         eyebrow="Legal & Membership"
         title="Terms and Conditions"
-        description="Guidelines governing candidates, verified employers, and recruitment partners participating in the ALCOIVIA network."
+        description="Guidelines governing candidates, verified employers, and recruitment partners participating in the Allchovine network."
       />
 
       <section className="bg-white py-16">
@@ -25,7 +25,7 @@ export default function TermsPage() {
               1. Membership Eligibility &amp; Accuracy
             </h2>
             <p className="mt-3">
-              ALCOIVIA serves professionals, organisations, and recruitment
+              Allchovine serves professionals, organisations, and recruitment
               consultancies operating legitimately within India&apos;s Alcoholic
               Beverages and allied hospitality sectors. Members agree to provide
               accurate career, corporate, and consultancy credentials.

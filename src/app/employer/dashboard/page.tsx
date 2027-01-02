@@ -11,6 +11,7 @@ import type {
   Shortlist,
   ContactRequest,
   Application,
+  GuestApplication,
 } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -81,12 +82,23 @@ export default async function EmployerDashboardPage() {
     } | null;
   })[] = [];
 
+  let guestApplications: GuestApplication[] = [];
+
   if (jobIds.length > 0) {
-    const { data: appRows } = await supabase
-      .from("applications")
-      .select("*, jobs(*), resume_files(*)")
-      .in("job_id", jobIds)
-      .order("created_at", { ascending: false });
+    const [{ data: appRows }, { data: guestRows }] = await Promise.all([
+      supabase
+        .from("applications")
+        .select("*, jobs(*), resume_files(*)")
+        .in("job_id", jobIds)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("guest_applications")
+        .select("*, jobs(*)")
+        .in("job_id", jobIds)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    guestApplications = (guestRows as GuestApplication[]) ?? [];
 
     const rawApps = (appRows as Application[]) ?? [];
     const applicantUserIds = Array.from(
@@ -138,6 +150,7 @@ export default async function EmployerDashboardPage() {
       initialShortlists={(shortlists as Shortlist[]) ?? []}
       initialRequests={(requests as ContactRequest[]) ?? []}
       initialApplications={applications}
+      initialGuestApplications={guestApplications}
     />
   );
 }

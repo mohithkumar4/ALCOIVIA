@@ -1238,7 +1238,7 @@ export function CandidateDashboardClient({
                   />
                   <span>
                     <strong>Recruitment Communication Consent:</strong> Allow
-                    ALCOIVIA to notify me regarding relevant Alcobev mandates.
+                    Allchovine to notify me regarding relevant Alcobev mandates.
                   </span>
                 </label>
 

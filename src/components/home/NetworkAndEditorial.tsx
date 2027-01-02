@@ -16,8 +16,8 @@ const COMMUNITIES = [
       "Control profile visibility with precision",
       "Approve candidate information sharing before disclosure",
     ],
-    ctaLabel: "Join as a Candidate",
-    ctaHref: "/register?role=candidate",
+    ctaLabel: "Explore Opportunities",
+    ctaHref: "/jobs",
     learnHref: "/candidates",
     accentBg: "bg-white",
   },
@@ -61,7 +61,7 @@ export function NetworkCommunitiesSection() {
         <Reveal>
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#397B86]">
-              The ALCOIVIA Ecosystem
+              The Allchovine Ecosystem
             </p>
             <h2 className="mt-3 font-display text-3xl font-light tracking-tight text-[#222B2D] sm:text-4xl lg:text-[42px]">
               One industry. Three connected communities.
@@ -134,7 +134,7 @@ const EDITORIAL_BLOCKS = [
   {
     eyebrow: "Pan-India Reach",
     title: "Built for India's diverse beverage corridors.",
-    body: "From distillery operations and Nashik vineyards to Mumbai corporate headquarters, Bengaluru craft taprooms, and regional General Trade or HoReCa leadership—ALCOIVIA maps talent to real market realities.",
+    body: "From distillery operations and Nashik vineyards to Mumbai corporate headquarters, Bengaluru craft taprooms, and regional General Trade or HoReCa leadership—Allchovine maps talent to real market realities.",
     image: "/images/editorial-meeting.jpg",
     imageAlt: "Indian beverage executives collaborating in a glass boardroom",
     imageOnLeft: true,
@@ -205,7 +205,7 @@ export function EditorialShowcaseSection() {
               href="/about"
               className="inline-flex items-center gap-2 rounded-full bg-[#245B66] px-8 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1C4952]"
             >
-              Discover the ALCOIVIA Philosophy
+              Discover the Allchovine Philosophy
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

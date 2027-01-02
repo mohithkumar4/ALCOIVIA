@@ -67,7 +67,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         </div>
 
         <p className="text-center text-xs text-[#7A888A]">
-          Protected by consent-first governance · ALCOIVIA Industry Talent
+          Protected by consent-first governance · Allchovine Industry Talent
           Networks
         </p>
       </div>

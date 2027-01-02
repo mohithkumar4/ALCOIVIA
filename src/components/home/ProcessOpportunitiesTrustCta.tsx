@@ -49,7 +49,7 @@ export function HowItWorksSection() {
         <Reveal>
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#397B86]">
-              How ALCOIVIA Works
+              How Allchovine Works
             </p>
             <h2 className="mt-3 font-display text-3xl font-light tracking-tight text-[#222B2D] sm:text-4xl">
               Four deliberate steps from discovery to placement.
@@ -121,24 +121,18 @@ export function FeaturedOpportunitiesSection({ jobs }: { jobs: Job[] }) {
                 Live mandates appear here as employers publish roles.
               </h3>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#526062]">
-                ALCOIVIA publishes only verified industry opportunities—never
+                Allchovine publishes only verified industry opportunities—never
                 placeholder listings. Join the network as a candidate for early
                 role visibility, or register as an employer to publish your
                 first vacancy.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <Link
-                  href="/register?role=candidate"
+                  href="/register?role=employer"
                   className="inline-flex items-center gap-2 rounded-full bg-[#245B66] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#1C4952]"
                 >
-                  Join as Candidate
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  href="/register?role=employer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#245B66]/30 px-6 py-3 text-xs font-medium uppercase tracking-wider text-[#245B66] transition-colors hover:bg-[#245B66]/5"
-                >
                   Post an Opportunity
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -247,7 +241,7 @@ export function FinalCtaSection() {
       <div className="relative z-10 mx-auto max-w-4xl px-6 text-center sm:px-8">
         <Reveal>
           <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#B69B70]">
-            ALCOIVIA | Pan-India Alcobev Network
+            ALLCHOVINE | Pan-India Alcobev Network
           </p>
           <h2 className="mt-4 font-display text-3xl font-extralight leading-tight tracking-tight text-white sm:text-5xl">
             Your next industry connection starts here.
@@ -262,7 +256,7 @@ export function FinalCtaSection() {
               href="/register"
               className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-medium text-[#222B2D] shadow-md transition-all hover:bg-[#F8F6F0]"
             >
-              Join ALCOIVIA
+              Join Allchovine
               <ArrowRight className="h-4 w-4 text-[#245B66]" />
             </Link>
             <Link

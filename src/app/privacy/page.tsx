@@ -6,7 +6,7 @@ import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How ALCOIVIA protects candidate confidentiality, private resumes, and consent-driven talent discovery.",
+    "How Allchovine protects candidate confidentiality, private resumes, and consent-driven talent discovery.",
 };
 
 export default function PrivacyPage() {
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <EditorialPageHeader
         eyebrow="Trust & Governance"
         title="Privacy Policy"
-        description="ALCOIVIA is built on consent-first confidentiality for professionals and organisations across India's Alcoholic Beverages industry."
+        description="Allchovine is built on consent-first confidentiality for professionals and organisations across India's Alcoholic Beverages industry."
       />
 
       <section className="bg-white py-16">
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
             </h2>
             <p className="mt-3">
               Any optional AI-assisted screening or matching capability on
-              ALCOIVIA operates with explicit candidate opt-in, clear AI
+              Allchovine operates with explicit candidate opt-in, clear AI
               identification, and human recruiter review—AI never automatically
               rejects candidates.
             </p>

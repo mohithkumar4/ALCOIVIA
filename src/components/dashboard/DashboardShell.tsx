@@ -124,7 +124,7 @@ export function DashboardShell({
         <div className="space-y-3 border-t border-[#E5E8E7] pt-5">
           <div className="px-2">
             <p className="truncate text-sm font-medium text-[#222B2D]">
-              {userName || "ALCOIVIA Member"}
+              {userName || "Allchovine Member"}
             </p>
             <p className="truncate text-xs text-[#6B797B]">{userEmail}</p>
           </div>

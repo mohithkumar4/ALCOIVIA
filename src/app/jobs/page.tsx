@@ -39,7 +39,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       <EditorialPageHeader
         eyebrow="Careers & Mandates"
         title="Opportunities across India's Alcobev industry."
-        description="Every listing on ALCOIVIA is published directly by verified employers or authorised recruitment partners."
+        description="Every listing on Allchovine is published directly by verified employers or authorised recruitment partners."
         bgTone="ivory"
       />
 
@@ -75,23 +75,17 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
                   No active mandates match right now.
                 </h2>
                 <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#526062]">
-                  ALCOIVIA never populates fabricated vacancies. Create your
+                  Allchovine never populates fabricated vacancies. Create your
                   candidate profile to be notified when relevant roles go live,
                   or publish a mandate if you are hiring.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                   <Link
-                    href="/register?role=candidate"
+                    href="/register?role=employer"
                     className="inline-flex items-center gap-2 rounded-full bg-[#245B66] px-6 py-3 text-xs font-medium uppercase tracking-wider text-white hover:bg-[#1C4952]"
                   >
-                    Create Candidate Profile
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    href="/register?role=employer"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#245B66]/30 bg-white px-6 py-3 text-xs font-medium uppercase tracking-wider text-[#245B66] hover:bg-[#245B66]/5"
-                  >
                     Post a Vacancy
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

@@ -19,7 +19,7 @@ export function IntroductionSection() {
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#4C5A5C] sm:text-[17px]">
             From spirits and wine to beer and emerging beverage categories,
-            ALCOIVIA brings specialised professionals and industry organisations
+            Allchovine brings specialised professionals and industry organisations
             together through one dedicated talent network.
           </p>
         </Reveal>

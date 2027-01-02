@@ -8,18 +8,18 @@ import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
 import { FinalCtaSection } from "@/components/home/ProcessOpportunitiesTrustCta";
 
 export const metadata: Metadata = {
-  title: "About ALCOIVIA",
+  title: "About Allchovine",
   description:
-    "Discover why ALCOIVIA exists as India's specialised talent network exclusively dedicated to the Alcoholic Beverages industry.",
+    "Discover why Allchovine exists as India's specialised talent network exclusively dedicated to the Alcoholic Beverages industry.",
 };
 
 export default function AboutPage() {
   return (
     <PublicLayout>
       <EditorialPageHeader
-        eyebrow="About ALCOIVIA"
+        eyebrow="About Allchovine"
         title="Built exclusively for India's Alcoholic Beverages ecosystem."
-        description="ALCOIVIA bridges the gap between specialist Alcobev talent, progressive beverage companies, and sector-focused recruitment partners—grounded in discretion, domain fluency, and consent."
+        description="Allchovine bridges the gap between specialist Alcobev talent, progressive beverage companies, and sector-focused recruitment partners—grounded in discretion, domain fluency, and consent."
         primaryCta={{ label: "Join the Network", href: "/register" }}
         secondaryCta={{ label: "Explore Opportunities", href: "/jobs" }}
       />
@@ -40,7 +40,7 @@ export default function AboutPage() {
 
           <div className="space-y-6 lg:col-span-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B69B70]">
-              Why ALCOIVIA Exists
+              Why Allchovine Exists
             </p>
             <h2 className="font-display text-3xl font-light tracking-tight text-[#222B2D] sm:text-4xl">
               Generalist job boards miss what makes Alcobev leadership succeed.
@@ -52,7 +52,7 @@ export default function AboutPage() {
               distilling, viticulture, and brewing.
             </p>
             <p className="text-base leading-relaxed text-[#4C5A5C]">
-              ALCOIVIA creates a curated digital home where candidates own their
+              Allchovine creates a curated digital home where candidates own their
               narrative, employers verify their presence, and specialist
               recruitment consultancies collaborate transparently.
             </p>
